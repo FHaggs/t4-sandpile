@@ -12,7 +12,7 @@ verificação com `MPI_Allreduce`, troca de bordas com os vizinhos).
 | `sandpile_seq.c` | versão sequencial de referência (mede a fração sequencial) |
 | `sandpile_mpi.c` | versão MPI |
 | `teste.sh` | compara o resultado da versão MPI com o da sequencial |
-| `job.sbatch`, `submete.sh` | execução no Slurm para P = 1 … 64 |
+| `job.sbatch`, `submete.sh` | execução no Slurm (Atlântica/LAD) para P = 1 … 64 |
 | `analisa.py` | lê `resultados/*.out`, gera `tabelas.tex` e `figs/*.pdf` |
 | `relatorio.tex` | relatório |
 | `resultados/` | saídas do Slurm |
@@ -29,8 +29,8 @@ mpirun -np 4 ./sandpile_mpi 2048 150 1
 No cluster:
 
 ```sh
-./submete.sh          # compila e submete o sequencial e P = 1, 2, 4, 8, 16, 32, 64
-make relatorio        # depois que os jobs terminarem: tabela, gráficos e PDF
+./submete.sh          # um job de 4 nós: compila e roda o sequencial e P = 1, 2, 4, 8, 16, 32, 64
+make relatorio        # depois que o job terminar: tabela, gráficos e PDF
 ```
 
 `submete.sh` aceita `N`, `PMIL`, `SEED` e `REPS` pelo ambiente

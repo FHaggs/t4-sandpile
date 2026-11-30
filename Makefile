@@ -1,6 +1,7 @@
 CC     ?= gcc
 MPICC  ?= mpicc
-CFLAGS ?= -O3 -std=c11 -Wall -Wextra
+# -march=native: compile na maquina que vai executar (no cluster, dentro do job).
+CFLAGS ?= -O3 -march=native -std=c11 -Wall -Wextra
 CPPFLAGS += -D_POSIX_C_SOURCE=200809L
 
 # Parametros do teste local (make teste)

@@ -15,6 +15,8 @@ import sys
 
 NOS = {1: 1, 2: 1, 4: 1, 8: 1, 16: 2, 32: 4, 64: 4}
 CAMPO = re.compile(r"(\w+)=(\S+)")
+# So' as linhas impressas pelos programas sao lidas (o resto e' log do job).
+PREFIXOS = ("versao=", "iteracoes=", "tempo_total=", "fase_", "fracao_seq=")
 
 
 def le_execucoes(diretorio):
@@ -28,7 +30,7 @@ def le_execucoes(diretorio):
             if linha.startswith("versao="):
                 atual = {"arquivo": arq}
                 execucoes.append(atual)
-            if atual is not None:
+            if atual is not None and linha.startswith(PREFIXOS):
                 for chave, valor in CAMPO.findall(linha):
                     atual[chave] = valor
     for e in execucoes:
