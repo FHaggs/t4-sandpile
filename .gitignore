@@ -4,3 +4,4 @@ sandpile_mpi
 *.log
 *.out
 !resultados/*.out
+.env
