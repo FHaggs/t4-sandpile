@@ -1,0 +1,121 @@
+% Relatorio do T4 -- compile com: make relatorio  (depois de python3 analisa.py)
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\input{tabelas.tex}
+
+\setlength{\columnsep}{0.6cm}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+\lstset{language=C, basicstyle=\ttfamily\scriptsize, numbers=left,
+  numberstyle=\tiny, numbersep=6pt, breaklines=true, columns=fullflexible,
+  frame=single, tabsize=4, showstringspaces=false}
+\newcommand{\secao}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\preencher}[1]{\textbf{[PREENCHER: #1]}}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries T4 -- Fases paralelas com MPI: pilha de areia (\emph{sandpile})}\\[3pt]
+\preencher{nomes dos integrantes} \\
+Repositório: \preencher{link do repositório público}
+\end{center}
+
+\begin{multicols}{2}
+
+\secao{1. Problema}
+A pilha de areia abeliana é um autômato celular sobre uma grade $N \times N$.
+Cada célula guarda um número de grãos; com 4 ou mais ela é \emph{instável} e
+tomba: perde 4 grãos e entrega 1 a cada vizinho (cima, baixo, esquerda,
+direita). Grãos que saem pela borda são perdidos. Um tombo pode desestabilizar
+os vizinhos, formando avalanches. A cada iteração todas as células instáveis
+tombam ao mesmo tempo, e o algoritmo termina quando \textbf{nenhuma célula
+está instável}; o número de iterações depende só dos dados. O estado inicial
+dá a cada célula de 0 a 3 grãos e, a \ResPmil{} células em cada mil, mais 4
+(instáveis), sorteados por um gerador congruente linear com semente fixa. Com
+$N=\ResN$ são \ResIter{} iterações e \ResTombos{} tombos, e restam \ResGraos{}
+grãos; os três valores são impressos e são idênticos na versão sequencial e
+em todas as execuções MPI (o script de análise aborta se diferirem). Todo o
+código é do grupo.
+
+\secao{2. Modelagem em fases paralelas}
+A grade é dividida em $P$ faixas horizontais de $N/P$ linhas, uma por processo.
+O processo 0 gera a grade (parte sequencial, pois o gerador é uma sequência
+única) e a distribui com \texttt{MPI\_Scatterv}. Cada faixa tem duas linhas
+fantasma, cópias das linhas de borda dos vizinhos. Cada iteração tem três fases.
+\emph{(1) Computação local:} o processo calcula a nova faixa,
+$c' = c \bmod 4 + \sum_{\mathrm{viz}} \lfloor v/4 \rfloor$, lendo a grade
+antiga e as linhas fantasma, e conta quantas células novas ficaram instáveis.
+\emph{(2) Verificação da parada:} um único \texttt{MPI\_Allreduce}
+(\texttt{MPI\_SUM}) soma as contagens locais; todos recebem o mesmo total e,
+se ele é zero, todos saem do laço na mesma iteração. Nenhum processo decide
+sozinho: uma faixa já estável pode voltar a receber grãos de uma vizinha.
+\emph{(3) Troca de dados:} cada processo envia a sua primeira linha ao vizinho
+de cima e a última ao de baixo, e recebe as duas linhas fantasma, com dois
+\texttt{MPI\_Sendrecv} de $N+2$ bytes. A troca é só com os vizinhos; nas pontas
+o vizinho é \texttt{MPI\_PROC\_NULL}.
+
+\secao{3. Custo da verificação e da troca}
+O tempo de cada fase é acumulado por processo com \texttt{MPI\_Wtime}
+(Tabela~2 e Figura~2). A verificação é a primeira comunicação depois da
+computação, então é nela que os processos rápidos esperam o mais lento: o
+menor tempo de verificação entre os processos é o custo da coletiva, e a
+diferença para a média é a espera. Foi usado um único \texttt{MPI\_Allreduce}
+de um inteiro, que custa $O(\log P)$ mensagens em árvore, contra $P$ difusões
+(cada uma $O(\log P)$) se cada processo fizesse um \texttt{MPI\_Bcast} do seu
+resultado.
+\preencher{com os números da Tabela 2: \% do tempo em verificação e em troca
+para P pequeno e grande; custo por iteração do Allreduce (mínimo / \ResIter{}
+iterações); quanto da verificação é espera; salto ao passar de 1 para 2 e 4
+nós (rede)}.
+
+\secao{4. Speed-up e eficiência}
+A fração sequencial medida na versão sequencial (geração da grade sobre o
+tempo total) é $s = \ResFracSeq$, e o teto de Amdahl é
+$1/(s + (1-s)/P)$ (Tabela~1 e Figura~1). O speed-up usa o tempo total da
+versão sequencial (\ResTseq~s) e a menor de três repetições por $P$.
+\preencher{com os números da Tabela 1: speed-up e eficiência até 8 processos
+(1 nó, memória compartilhada entre os núcleos), em 16 e 32 (2 e 4 nós), e em
+64 com HT (dois processos por núcleo físico: ganho ou perda em relação a 32);
+distância entre a curva medida e o teto de Amdahl e o que a explica -- o teto
+só considera a parte sequencial, não a comunicação nem a espera, que crescem
+com $P$ enquanto a computação por processo diminui}.
+
+\end{multicols}
+
+\newpage
+
+\begin{center}
+\captionof{table}{Tempo total, speed-up, eficiência e teto de Amdahl
+($N=\ResN$, sequencial: \ResTseq~s, $s=\ResFracSeq$).}
+\TabelaDesempenho
+
+\bigskip
+\captionof{table}{Tempo por fase, média entre os processos. Espera = média
+$-$ mínimo da verificação; percentuais sobre a soma das três fases.}
+\TabelaFases
+
+\bigskip
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figs/speedup.pdf}
+\captionof{figure}{Speed-up ideal, teto de Amdahl e medido.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figs/fases.pdf}
+\captionof{figure}{Divisão do tempo por fase.}
+\end{minipage}
+\end{center}
+
+\newpage
+\noindent\textbf{sandpile\_mpi.c}
+\lstinputlisting{sandpile_mpi.c}
+\noindent\textbf{sandpile\_seq.c}
+\lstinputlisting{sandpile_seq.c}
+
+\end{document}

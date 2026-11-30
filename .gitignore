@@ -1,0 +1,6 @@
+sandpile_seq
+sandpile_mpi
+*.aux
+*.log
+*.out
+!resultados/*.out
