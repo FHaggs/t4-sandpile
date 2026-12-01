@@ -1,0 +1,248 @@
+# job=48958 nos=atlantica[07-08,10-11] inicio=2026-11-30 20:52:35 git=b646b98
+# N=2048 pmil=150 semente=1 repeticoes=3 P="1 2 4 8 16 32 64"
+# [atlantica07] CPU(s): 16;Thread(s) per core: 2;Core(s) per socket: 4;Socket(s): 2;Model name: Intel(R) Xeon(R) CPU E5520 @ 2.27GHz
+# [atlantica08] CPU(s): 16;Thread(s) per core: 2;Core(s) per socket: 4;Socket(s): 2;Model name: Intel(R) Xeon(R) CPU E5520 @ 2.27GHz
+# [atlantica11] CPU(s): 16;Thread(s) per core: 2;Core(s) per socket: 4;Socket(s): 2;Model name: Intel(R) Xeon(R) CPU E5520 @ 2.27GHz
+# [atlantica10] CPU(s): 16;Thread(s) per core: 2;Core(s) per socket: 4;Socket(s): 2;Model name: Intel(R) Xeon(R) CPU E5520 @ 2.27GHz
+# gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0
+# mpirun (Open MPI) 4.1.1
+# rm -f sandpile_seq sandpile_mpi
+# cc -D_POSIX_C_SOURCE=200809L -O3 -march=native -std=c11 -Wall -Wextra -o sandpile_seq sandpile_seq.c
+# mpicc -D_POSIX_C_SOURCE=200809L -O3 -march=native -std=c11 -Wall -Wextra -o sandpile_mpi sandpile_mpi.c
+# afinidade com P=8:
+# atlantica07 tarefa 0 cpus 0,8
+# atlantica07 tarefa 1 cpus 1,9
+# atlantica07 tarefa 2 cpus 2,10
+# atlantica07 tarefa 3 cpus 3,11
+# atlantica07 tarefa 4 cpus 4,12
+# atlantica07 tarefa 5 cpus 5,13
+# atlantica07 tarefa 6 cpus 6,14
+# atlantica07 tarefa 7 cpus 7,15
+# afinidade com P=64:
+# atlantica07 tarefa 0 cpus 0
+# atlantica07 tarefa 1 cpus 1
+# atlantica07 tarefa 2 cpus 8
+# atlantica07 tarefa 3 cpus 9
+# atlantica07 tarefa 4 cpus 2
+# atlantica07 tarefa 5 cpus 3
+# atlantica07 tarefa 6 cpus 10
+# atlantica07 tarefa 7 cpus 11
+# atlantica07 tarefa 8 cpus 4
+# atlantica07 tarefa 9 cpus 5
+# atlantica07 tarefa 10 cpus 12
+# atlantica07 tarefa 11 cpus 13
+# atlantica07 tarefa 12 cpus 6
+# atlantica07 tarefa 13 cpus 7
+# atlantica07 tarefa 14 cpus 14
+# atlantica07 tarefa 15 cpus 15
+# atlantica08 tarefa 16 cpus 0
+# atlantica08 tarefa 17 cpus 1
+# atlantica08 tarefa 18 cpus 8
+# atlantica08 tarefa 19 cpus 9
+# atlantica08 tarefa 20 cpus 2
+# atlantica08 tarefa 21 cpus 3
+# atlantica08 tarefa 22 cpus 10
+# atlantica08 tarefa 23 cpus 11
+# atlantica08 tarefa 24 cpus 4
+# atlantica08 tarefa 25 cpus 5
+# atlantica08 tarefa 26 cpus 12
+# atlantica08 tarefa 27 cpus 13
+# atlantica08 tarefa 28 cpus 6
+# atlantica08 tarefa 29 cpus 7
+# atlantica08 tarefa 30 cpus 14
+# atlantica08 tarefa 31 cpus 15
+# atlantica10 tarefa 32 cpus 0
+# atlantica10 tarefa 33 cpus 1
+# atlantica10 tarefa 34 cpus 8
+# atlantica10 tarefa 35 cpus 9
+# atlantica10 tarefa 36 cpus 2
+# atlantica10 tarefa 37 cpus 3
+# atlantica10 tarefa 38 cpus 10
+# atlantica10 tarefa 39 cpus 11
+# atlantica10 tarefa 40 cpus 4
+# atlantica10 tarefa 41 cpus 5
+# atlantica10 tarefa 42 cpus 12
+# atlantica10 tarefa 43 cpus 13
+# atlantica10 tarefa 44 cpus 6
+# atlantica10 tarefa 45 cpus 7
+# atlantica10 tarefa 46 cpus 14
+# atlantica10 tarefa 47 cpus 15
+# atlantica11 tarefa 48 cpus 0
+# atlantica11 tarefa 49 cpus 1
+# atlantica11 tarefa 50 cpus 8
+# atlantica11 tarefa 51 cpus 9
+# atlantica11 tarefa 52 cpus 2
+# atlantica11 tarefa 53 cpus 3
+# atlantica11 tarefa 54 cpus 10
+# atlantica11 tarefa 55 cpus 11
+# atlantica11 tarefa 56 cpus 4
+# atlantica11 tarefa 57 cpus 5
+# atlantica11 tarefa 58 cpus 12
+# atlantica11 tarefa 59 cpus 13
+# atlantica11 tarefa 60 cpus 6
+# atlantica11 tarefa 61 cpus 7
+# atlantica11 tarefa 62 cpus 14
+# atlantica11 tarefa 63 cpus 15
+# sequencial, repeticao 1: srun -N 1 -w atlantica07 -n 1 --cpu-bind=cores
+versao=seq N=2048 pmil=150 semente=1 P=1
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=122.705702 tempo_seq=0.017923 tempo_par=122.687778
+fracao_seq=1.460689e-04
+# sequencial, repeticao 2: srun -N 1 -w atlantica07 -n 1 --cpu-bind=cores
+versao=seq N=2048 pmil=150 semente=1 P=1
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=122.820025 tempo_seq=0.017320 tempo_par=122.802705
+fracao_seq=1.410213e-04
+# sequencial, repeticao 3: srun -N 1 -w atlantica07 -n 1 --cpu-bind=cores
+versao=seq N=2048 pmil=150 semente=1 P=1
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=122.818433 tempo_seq=0.017201 tempo_par=122.801232
+fracao_seq=1.400529e-04
+# P=1, repeticao 1: srun -N 1 -w atlantica07 -n 1 --ntasks-per-node=1 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=1
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=122.725334 tempo_seq=0.019923 tempo_par=122.705410
+fase_comp_media=122.630450 fase_comp_min=122.630450 fase_comp_max=122.630450
+fase_verif_media=0.059208 fase_verif_min=0.059208 fase_verif_max=0.059208
+fase_troca_media=0.013234 fase_troca_min=0.013234 fase_troca_max=0.013234
+# P=1, repeticao 2: srun -N 1 -w atlantica07 -n 1 --ntasks-per-node=1 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=1
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=122.774427 tempo_seq=0.019748 tempo_par=122.754679
+fase_comp_media=122.688178 fase_comp_min=122.688178 fase_comp_max=122.688178
+fase_verif_media=0.052134 fase_verif_min=0.052134 fase_verif_max=0.052134
+fase_troca_media=0.011908 fase_troca_min=0.011908 fase_troca_max=0.011908
+# P=1, repeticao 3: srun -N 1 -w atlantica07 -n 1 --ntasks-per-node=1 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=1
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=122.711395 tempo_seq=0.019701 tempo_par=122.691695
+fase_comp_media=122.624807 fase_comp_min=122.624807 fase_comp_max=122.624807
+fase_verif_media=0.044428 fase_verif_min=0.044428 fase_verif_max=0.044428
+fase_troca_media=0.019996 fase_troca_min=0.019996 fase_troca_max=0.019996
+# P=2, repeticao 1: srun -N 1 -w atlantica07 -n 2 --ntasks-per-node=2 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=2
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=60.696169 tempo_seq=0.020882 tempo_par=60.675287
+fase_comp_media=60.326754 fase_comp_min=60.247804 fase_comp_max=60.405704
+fase_verif_media=0.199029 fase_verif_min=0.111144 fase_verif_max=0.286915
+fase_troca_media=0.148198 fase_troca_min=0.139263 fase_troca_max=0.157132
+# P=2, repeticao 2: srun -N 1 -w atlantica07 -n 2 --ntasks-per-node=2 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=2
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=60.772993 tempo_seq=0.019466 tempo_par=60.753527
+fase_comp_media=60.370488 fase_comp_min=60.295485 fase_comp_max=60.445490
+fase_verif_media=0.193978 fase_verif_min=0.113117 fase_verif_max=0.274839
+fase_troca_media=0.187813 fase_troca_min=0.181954 fase_troca_max=0.193671
+# P=2, repeticao 3: srun -N 1 -w atlantica07 -n 2 --ntasks-per-node=2 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=2
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=60.705023 tempo_seq=0.019503 tempo_par=60.685520
+fase_comp_media=60.317606 fase_comp_min=60.248016 fase_comp_max=60.387197
+fase_verif_media=0.176571 fase_verif_min=0.098410 fase_verif_max=0.254732
+fase_troca_media=0.190096 fase_troca_min=0.181526 fase_troca_max=0.198666
+# P=4, repeticao 1: srun -N 1 -w atlantica07 -n 4 --ntasks-per-node=4 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=4
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=30.615045 tempo_seq=0.019604 tempo_par=30.595441
+fase_comp_media=30.164997 fase_comp_min=30.122520 fase_comp_max=30.205904
+fase_verif_media=0.233239 fase_verif_min=0.189746 fase_verif_max=0.289040
+fase_troca_media=0.196569 fase_troca_min=0.183245 fase_troca_max=0.205823
+# P=4, repeticao 2: srun -N 1 -w atlantica07 -n 4 --ntasks-per-node=4 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=4
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=30.606187 tempo_seq=0.019710 tempo_par=30.586477
+fase_comp_media=30.155442 fase_comp_min=30.099912 fase_comp_max=30.245498
+fase_verif_media=0.239277 fase_verif_min=0.151833 fase_verif_max=0.304722
+fase_troca_media=0.191074 fase_troca_min=0.181158 fase_troca_max=0.197483
+# P=4, repeticao 3: srun -N 1 -w atlantica07 -n 4 --ntasks-per-node=4 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=4
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=31.294587 tempo_seq=0.019887 tempo_par=31.274699
+fase_comp_media=30.426937 fase_comp_min=30.202127 fase_comp_max=30.599690
+fase_verif_media=0.655974 fase_verif_min=0.481160 fase_verif_max=0.876121
+fase_troca_media=0.191065 fase_troca_min=0.179322 fase_troca_max=0.196084
+# P=8, repeticao 1: srun -N 1 -w atlantica07 -n 8 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=8
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=16.380049 tempo_seq=0.020567 tempo_par=16.359482
+fase_comp_media=15.884722 fase_comp_min=15.864500 fase_comp_max=15.929733
+fase_verif_media=0.205594 fase_verif_min=0.154872 fase_verif_max=0.233370
+fase_troca_media=0.268761 fase_troca_min=0.250921 fase_troca_max=0.290382
+# P=8, repeticao 2: srun -N 1 -w atlantica07 -n 8 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=8
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=16.384761 tempo_seq=0.020577 tempo_par=16.364184
+fase_comp_media=15.886793 fase_comp_min=15.862956 fase_comp_max=15.917162
+fase_verif_media=0.205566 fase_verif_min=0.165743 fase_verif_max=0.242445
+fase_troca_media=0.271424 fase_troca_min=0.256472 fase_troca_max=0.282595
+# P=8, repeticao 3: srun -N 1 -w atlantica07 -n 8 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=8
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=16.369568 tempo_seq=0.020439 tempo_par=16.349129
+fase_comp_media=15.888085 fase_comp_min=15.869721 fase_comp_max=15.912707
+fase_verif_media=0.198407 fase_verif_min=0.181269 fase_verif_max=0.215364
+fase_troca_media=0.262232 fase_troca_min=0.248133 fase_troca_max=0.278217
+# P=16, repeticao 1: srun -N 2 -n 16 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=16
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=14.189117 tempo_seq=0.027758 tempo_par=14.161359
+fase_comp_media=8.060467 fase_comp_min=7.957216 fase_comp_max=8.267838
+fase_verif_media=5.035069 fase_verif_min=0.984028 fase_verif_max=5.551361
+fase_troca_media=1.064954 fase_troca_min=0.580558 fase_troca_max=5.116401
+# P=16, repeticao 2: srun -N 2 -n 16 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=16
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=14.602411 tempo_seq=0.027701 tempo_par=14.574709
+fase_comp_media=8.088374 fase_comp_min=7.957433 fase_comp_max=8.374191
+fase_verif_media=5.355139 fase_verif_min=1.045033 fase_verif_max=6.030075
+fase_troca_media=1.130282 fase_troca_min=0.559841 fase_troca_max=5.154704
+# P=16, repeticao 3: srun -N 2 -n 16 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=16
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=14.432486 tempo_seq=0.027830 tempo_par=14.404656
+fase_comp_media=8.071392 fase_comp_min=7.957804 fase_comp_max=8.424629
+fase_verif_media=5.216895 fase_verif_min=1.049938 fase_verif_max=5.833779
+fase_troca_media=1.115392 fase_troca_min=0.549537 fase_troca_max=5.173656
+# P=32, repeticao 1: srun -N 4 -n 32 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=32
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=19.893839 tempo_seq=0.040075 tempo_par=19.853763
+fase_comp_media=4.093386 fase_comp_min=3.983950 fase_comp_max=4.462179
+fase_verif_media=13.723929 fase_verif_min=4.316445 fase_verif_max=15.127484
+fase_troca_media=2.035445 fase_troca_min=0.578005 fase_troca_max=11.544373
+# P=32, repeticao 2: srun -N 4 -n 32 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=32
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=19.534013 tempo_seq=0.040538 tempo_par=19.493474
+fase_comp_media=4.088492 fase_comp_min=3.982846 fase_comp_max=4.317372
+fase_verif_media=13.335327 fase_verif_min=3.799797 fase_verif_max=14.813323
+fase_troca_media=2.068790 fase_troca_min=0.586052 fase_troca_max=11.645571
+# P=32, repeticao 3: srun -N 4 -n 32 --ntasks-per-node=8 --cpu-bind=cores
+versao=mpi N=2048 pmil=150 semente=1 P=32
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=19.958946 tempo_seq=0.040424 tempo_par=19.918522
+fase_comp_media=4.100307 fase_comp_min=3.984278 fase_comp_max=4.389438
+fase_verif_media=13.794666 fase_verif_min=4.256672 fase_verif_max=15.323028
+fase_troca_media=2.022531 fase_troca_min=0.544706 fase_troca_max=11.667846
+# P=64, repeticao 1: srun -N 4 -n 64 --ntasks-per-node=16 --cpu-bind=threads
+versao=mpi N=2048 pmil=150 semente=1 P=64
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=22.579868 tempo_seq=0.069014 tempo_par=22.510854
+fase_comp_media=3.205253 fase_comp_min=2.862365 fase_comp_max=3.490488
+fase_verif_media=17.122292 fase_verif_min=7.745454 fase_verif_max=18.428416
+fase_troca_media=2.181569 fase_troca_min=0.912151 fase_troca_max=11.854743
+# P=64, repeticao 2: srun -N 4 -n 64 --ntasks-per-node=16 --cpu-bind=threads
+versao=mpi N=2048 pmil=150 semente=1 P=64
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=22.275955 tempo_seq=0.071235 tempo_par=22.204720
+fase_comp_media=3.204812 fase_comp_min=2.909205 fase_comp_max=3.450038
+fase_verif_media=16.829793 fase_verif_min=7.364492 fase_verif_max=18.105503
+fase_troca_media=2.168427 fase_troca_min=0.876865 fase_troca_max=11.929994
+# P=64, repeticao 3: srun -N 4 -n 64 --ntasks-per-node=16 --cpu-bind=threads
+versao=mpi N=2048 pmil=150 semente=1 P=64
+iteracoes=33887 graos=8890324 tombos=204579455
+tempo_total=22.220534 tempo_seq=0.071908 tempo_par=22.148626
+fase_comp_media=3.200693 fase_comp_min=2.895733 fase_comp_max=3.428420
+fase_verif_media=16.763501 fase_verif_min=7.421377 fase_verif_max=18.007064
+fase_troca_media=2.182805 fase_troca_min=0.923557 fase_troca_max=11.830472
+# fim=2026-11-30 21:13:14

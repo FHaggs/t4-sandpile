@@ -1,7 +1,9 @@
 % Relatorio do T4 -- compile com: make relatorio  (depois de python3 analisa.py)
 \documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
-\usepackage[brazilian]{babel}
+% Sem o babel em portugues instalado, so' os nomes das legendas sao traduzidos.
+\IfFileExists{brazilian.ldf}{\usepackage[brazilian]{babel}}{%
+  \AtBeginDocument{\renewcommand{\tablename}{Tabela}\renewcommand{\figurename}{Figura}}}
 \usepackage[margin=1.7cm]{geometry}
 \usepackage{graphicx}
 \usepackage{multicol}
@@ -17,7 +19,6 @@
   numberstyle=\tiny, numbersep=6pt, breaklines=true, columns=fullflexible,
   frame=single, tabsize=4, showstringspaces=false}
 \newcommand{\secao}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
-\newcommand{\preencher}[1]{\textbf{[PREENCHER: #1]}}
 
 \begin{document}
 
@@ -70,22 +71,42 @@ diferença para a média é a espera. Foi usado um único \texttt{MPI\_Allreduce
 de um inteiro, que custa $O(\log P)$ mensagens em árvore, contra $P$ difusões
 (cada uma $O(\log P)$) se cada processo fizesse um \texttt{MPI\_Bcast} do seu
 resultado.
-\preencher{com os números da Tabela 2: \% do tempo em verificação e em troca
-para P pequeno e grande; custo por iteração do Allreduce (mínimo / \ResIter{}
-iterações); quanto da verificação é espera; salto ao passar de 1 para 2 e 4
-nós (rede)}.
+Em um nó ($P \le 8$) a comunicação é por memória compartilhada e quase não
+pesa: com $P=8$, verificação e troca somam 2,8\% do tempo das fases, e o
+\texttt{Allreduce} custa 5~$\mu$s por iteração (0,18~s em \ResIter{}
+iterações). Ao sair do nó a rede passa a dominar: a verificação ocupa 35,6\%
+do tempo com $P=16$, 68,4\% com 32 e 75,7\% com 64, e a troca, 7,5\%, 10,6\% e
+9,9\%. O custo da coletiva (o mínimo) sobe para 29, 112 e 219~$\mu$s por
+iteração. A espera é a maior parte da verificação: 80\% dela com $P=16$, 72\%
+com 32 e 56\% com 64. Ela não vem da computação, que é equilibrada (com
+$P=16$, o processo mais lento computa 4\% a mais que o mais rápido), e sim da
+troca: o maior tempo de troca entre os processos é 5,1~s com $P=16$ e 11,6~s
+com $P=32$, contra 0,6~s do menor. É o que se espera se os processos na
+fronteira entre dois nós pagam a rede na troca e os demais ficam esperando
+por eles no \texttt{Allreduce} seguinte.
 
 \secao{4. Speed-up e eficiência}
 A fração sequencial medida na versão sequencial (geração da grade sobre o
 tempo total) é $s = \ResFracSeq$, e o teto de Amdahl é
 $1/(s + (1-s)/P)$ (Tabela~1 e Figura~1). O speed-up usa o tempo total da
 versão sequencial (\ResTseq~s) e a menor de três repetições por $P$.
-\preencher{com os números da Tabela 1: speed-up e eficiência até 8 processos
-(1 nó, memória compartilhada entre os núcleos), em 16 e 32 (2 e 4 nós), e em
-64 com HT (dois processos por núcleo físico: ganho ou perda em relação a 32);
-distância entre a curva medida e o teto de Amdahl e o que a explica -- o teto
-só considera a parte sequencial, não a comunicação nem a espera, que crescem
-com $P$ enquanto a computação por processo diminui}.
+As medições são do Atlântica (nós com 2 Xeon E5520, 8 núcleos físicos e 16
+\emph{threads}), em nós exclusivos: 1 nó até $P=8$, 2 com 16 e 4 com 32 e 64,
+um processo por núcleo físico até 32 e um por \emph{thread} com 64 (HT).
+Dentro de um nó o speed-up é quase ideal: 2,02, 4,01 e 7,50 com 2, 4 e 8
+processos (eficiência de 93,7\% com 8; a perda está na própria computação,
+15,9~s contra os 15,3~s de $T_1/8$, que atribuímos à disputa dos núcleos por
+cache e memória). Com 16 processos em 2 nós o speed-up chega só a 8,65
+(54,0\%), o máximo da série; com 32 em 4 nós cai para 6,28 (19,6\%) e com 64
+para 5,52 (8,6\%). O HT não ajuda: de 32 para 64 processos a computação média
+cai apenas de 4,09 para 3,20~s (1,28 vez, pois dois processos dividem um
+núcleo), a verificação cresce de 13,3 para 16,8~s e o tempo total piora 14\%.
+Como $s$ é minúsculo, o teto de Amdahl quase coincide com a reta ideal (63,4
+com $P=64$), e a distância até a curva medida não vem da parte sequencial: o
+teto ignora a comunicação e a espera. São \ResIter{} iterações curtas, e com
+$P=32$ cada uma tem 121~$\mu$s de computação para 455~$\mu$s de verificação e
+troca. Para este $N$, o melhor é ficar em um nó; mais nós só compensariam com
+faixas maiores ou verificando a parada a cada várias iterações.
 
 \end{multicols}
 

@@ -88,6 +88,11 @@ def monta_linhas(seq, mpi):
     return s, linhas
 
 
+def br(valor, formato):
+    """Numero com virgula decimal, para o LaTeX."""
+    return format(valor, formato).replace(".", "{,}")
+
+
 def escreve_tabelas(caminho, problema, seq, s, linhas):
     n, pmil, semente, iteracoes, graos, tombos = problema
     with open(caminho, "w", encoding="utf-8") as f:
@@ -97,14 +102,14 @@ def escreve_tabelas(caminho, problema, seq, s, linhas):
         f.write(f"\\newcommand{{\\ResIter}}{{{iteracoes}}}\n")
         f.write(f"\\newcommand{{\\ResGraos}}{{{graos}}}\n")
         f.write(f"\\newcommand{{\\ResTombos}}{{{tombos}}}\n")
-        f.write(f"\\newcommand{{\\ResTseq}}{{{seq['tempo_total']:.2f}}}\n")
-        f.write(f"\\newcommand{{\\ResFracSeq}}{{{s * 100:.4f}\\%}}\n")
+        f.write(f"\\newcommand{{\\ResTseq}}{{{br(seq['tempo_total'], '.2f')}}}\n")
+        f.write(f"\\newcommand{{\\ResFracSeq}}{{{br(s * 100, '.4f')}\\%}}\n")
         f.write("\\newcommand{\\TabelaDesempenho}{%\n")
         f.write("\\begin{tabular}{rrrrrr}\n\\hline\n")
         f.write("$P$ & n\\'os & tempo (s) & speed-up & efici\\^encia & Amdahl \\\\\n\\hline\n")
         for l in linhas:
-            f.write(f"{l['P']} & {l['nos']} & {l['tempo']:.2f} & {l['speedup']:.2f} & "
-                    f"{l['efic'] * 100:.1f}\\% & {l['amdahl']:.2f} \\\\\n")
+            f.write(f"{l['P']} & {l['nos']} & {br(l['tempo'], '.2f')} & {br(l['speedup'], '.2f')} & "
+                    f"{br(l['efic'] * 100, '.1f')}\\% & {br(l['amdahl'], '.2f')} \\\\\n")
         f.write("\\hline\n\\end{tabular}}\n")
         f.write("\\newcommand{\\TabelaFases}{%\n")
         f.write("\\begin{tabular}{rrrrrrrr}\n\\hline\n")
@@ -112,9 +117,9 @@ def escreve_tabelas(caminho, problema, seq, s, linhas):
                 "verif. & troca \\\\\n")
         f.write("$P$ & (s) & m\\'edia & m\\'{\\i}nimo & espera & (s) & (\\%) & (\\%) \\\\\n\\hline\n")
         for l in linhas:
-            f.write(f"{l['P']} & {l['comp']:.2f} & {l['verif']:.3f} & {l['verif_min']:.3f} & "
-                    f"{l['espera']:.3f} & {l['troca']:.3f} & "
-                    f"{100 * l['verif'] / l['fases']:.1f} & {100 * l['troca'] / l['fases']:.1f} \\\\\n")
+            f.write(f"{l['P']} & {br(l['comp'], '.2f')} & {br(l['verif'], '.3f')} & {br(l['verif_min'], '.3f')} & "
+                    f"{br(l['espera'], '.3f')} & {br(l['troca'], '.3f')} & "
+                    f"{br(100 * l['verif'] / l['fases'], '.1f')} & {br(100 * l['troca'] / l['fases'], '.1f')} \\\\\n")
         f.write("\\hline\n\\end{tabular}}\n")
 
 
@@ -154,7 +159,7 @@ def graficos(linhas, pasta):
             label="teto de Amdahl")
     ax.plot(ps, [l["speedup"] for l in linhas], color=azul, lw=2, marker="o", ms=5, label="medido")
     for l in linhas:
-        ax.annotate(f"{l['speedup']:.1f}", (l["P"], l["speedup"]), textcoords="offset points",
+        ax.annotate(f"{l['speedup']:.1f}".replace(".", ","), (l["P"], l["speedup"]), textcoords="offset points",
                     xytext=(5, -10), fontsize=7, color=tinta)
     ax.set_xscale("log", base=2)
     ax.set_yscale("log", base=2)
