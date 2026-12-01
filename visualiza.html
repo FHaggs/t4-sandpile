@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilha de areia – visualização</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14161a; color: #e6e6e6;
+         font: 14px/1.45 system-ui, sans-serif; }
+  main { display: flex; flex-wrap: wrap; gap: 24px; padding: 20px; max-width: 1200px; margin: auto; }
+  #palco { position: relative; flex: 1 1 520px; max-width: min(100%, 86vh); aspect-ratio: 1; }
+  #palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; }
+  #grade { image-rendering: pixelated; background: #000; }
+  aside { flex: 1 1 280px; max-width: 360px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 0 0 14px; color: #a0a4ab; }
+  fieldset { border: 1px solid #2c3038; border-radius: 6px; margin: 0 0 14px; padding: 10px 12px; }
+  legend { color: #a0a4ab; padding: 0 6px; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0; }
+  select, input[type=number] { width: 130px; background: #1f2329; color: inherit;
+         border: 1px solid #3a3f48; border-radius: 4px; padding: 4px 6px; font: inherit; }
+  input[type=range] { width: 130px; }
+  .botoes { display: flex; gap: 8px; margin-bottom: 14px; }
+  button { flex: 1; background: #257de0; color: #fff; border: 0; border-radius: 4px;
+           padding: 8px 0; font: inherit; cursor: pointer; }
+  button.sec { background: #2c3038; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #8ab8f5; outline-offset: 1px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 3px 0; }
+  td:last-child { text-align: right; font-weight: 600; }
+  #estado { color: #00b894; }
+  .cores { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; color: #a0a4ab; }
+  .cores span { display: inline-flex; align-items: center; gap: 5px; }
+  .cores i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<main>
+  <div id="palco">
+    <canvas id="grade"></canvas>
+    <canvas id="faixas"></canvas>
+  </div>
+  <aside>
+    <h1>Pilha de areia abeliana</h1>
+    <p>Célula com 4 ou mais grãos tomba: perde 4 e dá 1 a cada vizinho. Para quando não há célula instável.</p>
+
+    <div class="botoes">
+      <button id="play">▶ Rodar</button>
+      <button id="passo" class="sec">Passo</button>
+      <button id="reinicia" class="sec">Reiniciar</button>
+    </div>
+
+    <fieldset>
+      <legend>Estado inicial</legend>
+      <label>Modo
+        <select id="modo">
+          <option value="aleatorio">aleatório (igual ao trabalho)</option>
+          <option value="centro">pilha no centro</option>
+        </select>
+      </label>
+      <label>N (lado da grade)
+        <select id="n"><option>64</option><option>128</option><option selected>256</option><option>512</option></select>
+      </label>
+      <label id="lpmil">Instáveis por mil <input id="pmil" type="number" min="0" max="1000" value="150"></label>
+      <label id="lseed">Semente <input id="seed" type="number" min="0" value="1"></label>
+      <label id="lgraos" hidden>Grãos no centro <input id="graos0" type="number" min="4" value="30000"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Execução</legend>
+      <label>Iterações por quadro <input id="vel" type="range" min="0" max="8" value="0"><span id="velv">1</span></label>
+      <label>Faixas (processos P)
+        <select id="p"><option value="1">1 (sem divisão)</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contadores</legend>
+      <table>
+        <tr><td>Iteração</td><td id="it">0</td></tr>
+        <tr><td>Instáveis agora</td><td id="inst">0</td></tr>
+        <tr><td>Tombos acumulados</td><td id="tombos">0</td></tr>
+        <tr><td>Grãos na grade</td><td id="graos">0</td></tr>
+        <tr><td>Estado</td><td id="estado">–</td></tr>
+      </table>
+    </fieldset>
+
+    <div class="cores" id="cores"></div>
+  </aside>
+</main>
+
+<script>
+// ---- nucleo: mesmas regras e mesmo gerador de sandpile_seq.c ----
+// Grade (n+2) x (n+2) com moldura de zeros; a = atual, b = proxima.
+function criaAleatorio(n, pmil, semente) {
+  const larg = n + 2, g = new Int32Array(larg * larg);
+  let s = semente >>> 0;
+  for (let i = 1; i <= n; i++)
+    for (let j = 1; j <= n; j++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;   // LCG
+      const r = s >>> 16;
+      g[i * larg + j] = (r & 3) + (((r >>> 2) % 1000) < pmil ? 4 : 0);
+    }
+  return g;
+}
+function criaCentro(n, graos) {
+  const larg = n + 2, g = new Int32Array(larg * larg), c = (n >> 1) + 1;
+  g[c * larg + c] = graos;
+  return g;
+}
+// Uma iteracao: le a, escreve b, devolve quantas celulas ficaram instaveis.
+function itera(a, b, n) {
+  const larg = n + 2;
+  let instaveis = 0;
+  for (let i = 1; i <= n; i++) {
+    const k0 = i * larg;
+    for (let j = 1; j <= n; j++) {
+      const k = k0 + j;
+      const v = (a[k] & 3) + (a[k - larg] >> 2) + (a[k + larg] >> 2) + (a[k - 1] >> 2) + (a[k + 1] >> 2);
+      b[k] = v;
+      if (v >= 4) instaveis++;
+    }
+  }
+  return instaveis;
+}
+function contaInstaveis(a) { let c = 0; for (let k = 0; k < a.length; k++) if (a[k] >= 4) c++; return c; }
+function somaGraos(a) { let s = 0; for (let k = 0; k < a.length; k++) s += a[k]; return s; }
+// ---- fim do nucleo ----
+
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const cv = $("grade"), ctx = cv.getContext("2d");
+  const ov = $("faixas"), octx = ov.getContext("2d");
+  // 0..3 estaveis (escuro -> claro), 4+ instavel (quente).
+  const CORES = [[20, 24, 33], [38, 78, 140], [37, 125, 224], [150, 200, 250], [244, 114, 48]];
+  const NOMES = ["0", "1", "2", "3", "4+ (instável)"];
+  $("cores").innerHTML = CORES.map((c, i) =>
+    `<span><i style="background:rgb(${c})"></i>${NOMES[i]}</span>`).join("");
+
+  let n, a, b, img, iter, tombos, instaveis, rodando = false, quadro = 0;
+
+  function reinicia() {
+    n = +$("n").value;
+    const centro = $("modo").value === "centro";
+    $("lpmil").hidden = $("lseed").hidden = centro;
+    $("lgraos").hidden = !centro;
+    a = centro ? criaCentro(n, Math.max(4, +$("graos0").value | 0))
+               : criaAleatorio(n, Math.min(1000, Math.max(0, +$("pmil").value | 0)), +$("seed").value);
+    b = new Int32Array(a.length);
+    cv.width = cv.height = n;
+    img = ctx.createImageData(n, n);
+    iter = 0; tombos = 0; instaveis = contaInstaveis(a);
+    para();
+    desenha(); desenhaFaixas();
+  }
+
+  function passo() {
+    if (instaveis === 0 && iter > 0) return false;
+    instaveis = itera(a, b, n);
+    const t = a; a = b; b = t;
+    iter++; tombos += instaveis;
+    return instaveis > 0;
+  }
+
+  function desenha() {
+    const larg = n + 2, d = img.data;
+    for (let i = 0, q = 0; i < n; i++)
+      for (let j = 0; j < n; j++, q += 4) {
+        const v = a[(i + 1) * larg + j + 1], c = CORES[v > 4 ? 4 : v];
+        d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255;
+      }
+    ctx.putImageData(img, 0, 0);
+    const f = x => x.toLocaleString("pt-BR");
+    $("it").textContent = f(iter);
+    $("inst").textContent = f(instaveis);
+    $("tombos").textContent = f(tombos);
+    $("graos").textContent = f(somaGraos(a));
+    $("estado").textContent = instaveis === 0 ? "estável (parou)" : rodando ? "rodando" : "pausado";
+  }
+
+  // Linhas de divisao das P faixas horizontais (uma por processo).
+  function desenhaFaixas() {
+    const lado = ov.clientWidth * devicePixelRatio;
+    ov.width = ov.height = lado;
+    const p = +$("p").value;
+    octx.clearRect(0, 0, lado, lado);
+    if (p < 2) return;
+    octx.strokeStyle = "rgba(255,255,255,.75)";
+    octx.setLineDash([6 * devicePixelRatio, 4 * devicePixelRatio]);
+    octx.lineWidth = devicePixelRatio;
+    octx.fillStyle = "rgba(255,255,255,.9)";
+    octx.font = `${12 * devicePixelRatio}px system-ui, sans-serif`;
+    let linha = 0;
+    for (let r = 0; r < p; r++) {
+      const l = Math.floor(n / p) + (r < n % p ? 1 : 0);     // mesma divisao do sandpile_mpi.c
+      octx.fillText(`P${r}`, 6 * devicePixelRatio, (linha / n) * lado + 15 * devicePixelRatio);
+      linha += l;
+      if (r < p - 1) {
+        const y = Math.round((linha / n) * lado) + 0.5;
+        octx.beginPath(); octx.moveTo(0, y); octx.lineTo(lado, y); octx.stroke();
+      }
+    }
+  }
+
+  function laco() {
+    if (!rodando) return;
+    const porQuadro = 1 << +$("vel").value;
+    let vivo = true;
+    for (let k = 0; k < porQuadro && vivo; k++) vivo = passo();
+    if (!vivo) rodando = false, $("play").textContent = "▶ Rodar";
+    desenha();
+    if (rodando) quadro = requestAnimationFrame(laco);
+  }
+  function para() { rodando = false; cancelAnimationFrame(quadro); $("play").textContent = "▶ Rodar"; }
+
+  $("play").onclick = () => {
+    if (rodando) { para(); desenha(); return; }
+    if (instaveis === 0) return;
+    rodando = true; $("play").textContent = "⏸ Pausar"; laco();
+  };
+  $("passo").onclick = () => { para(); passo(); desenha(); };
+  $("reinicia").onclick = reinicia;
+  for (const id of ["modo", "n", "pmil", "seed", "graos0"]) $(id).onchange = reinicia;
+  $("p").onchange = desenhaFaixas;
+  $("vel").oninput = () => $("velv").textContent = 1 << +$("vel").value;
+  addEventListener("resize", desenhaFaixas);
+  reinicia();
+}
+</script>
+</body>
+</html>
